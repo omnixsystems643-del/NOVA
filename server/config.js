@@ -73,7 +73,7 @@ function getConfig(rootDir = process.cwd()) {
     ? portParsed
     : 3000;
 
-  const host = (process.env.HOST || '127.0.0.1').trim();
+  const host = (process.env.HOST || '0.0.0.0').trim();
   const allowedOrigins = (process.env.NOVA_ALLOWED_ORIGINS || '')
     .split(',')
     .map(s => s.trim())
