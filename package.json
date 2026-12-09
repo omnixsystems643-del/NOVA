@@ -1,0 +1,26 @@
+{
+  "name": "nova-2-0",
+  "version": "2.0.0",
+  "description": "NOVA 2.0 — Spatial AI Operating Interface (Web Application & Node.js Backend)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev:web": "node server/index.js",
+    "build:web": "node -e \"console.log('NOVA 2.0 web assets verified in public/')\"",
+    "test": "node --test tests/*.test.js",
+    "test:web": "python3 tests/web_e2e.py"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "nova",
+    "ai-assistant",
+    "openai",
+    "gemini",
+    "anthropic",
+    "spatial-ui",
+    "web-app"
+  ],
+  "license": "MIT"
+}

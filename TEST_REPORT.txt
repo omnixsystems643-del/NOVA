@@ -1,0 +1,39 @@
+NOVA 2.0 — WEB & BROWSER TEST REPORT
+Date: 2026-12-09T08:42:20Z
+Environment: Node.js v18.20.4, Headless Chromium + Selenium 4.8.3
+
+1. BACKEND & SECURITY SUITE (npm test -> node --test tests/*.test.js)
+   Total: 15 | Passed: 15 | Failed: 0
+   - GET /api/health, POST /api/health/test, POST /api/chat (EN, AR, follow-up context, SSE)
+   - Error taxonomy: 401 INVALID_API_KEY (secret redacted), 404 MODEL_NOT_FOUND, 429 retry backoff,
+     502 MALFORMED_RESPONSE, 502 EMPTY_RESPONSE, 504 TIMEOUT
+   - POST /api/upload magic-byte & extension validation
+   - Profile schema validation & URL XSS sanitization
+
+2. LIVE WEB & BROWSER E2E SUITE (npm run test:web -> python3 tests/web_e2e.py)
+   Total: 17 | Passed: 17 | Failed: 0
+   [PASS] GET /api/health reports Mock Development Mode (mockMode: true, provider: mock)
+   [PASS] POST /api/health/test succeeds in Mock Mode
+   [PASS] POST /api/chat returns labeled DEMO MODE / MOCK AI reply
+   [PASS] POST /api/chat follow-up preserves conversation context
+   [PASS] POST /api/chat supports Arabic in Mock Mode
+   [PASS] Default NOVA SPATIAL OBSIDIAN config preserved (#54DFFF, 80%, neural-core, obsidian, spatial-command)
+   [PASS] Neural Core canvas renders with valid DPR dimensions
+   [PASS] Customization persists across browser reload
+   [PASS] Malformed profile import rejected gracefully
+   [PASS] XSS payload (<img src=x onerror=alert(1)>) in Memory rendered as harmless literal text
+   [PASS] Tasks persist in IndexedDB across reload
+   [PASS] Device panel shows NOT AVAILABLE IN WEB VERSION
+   [PASS] Apps panel shows NOT AVAILABLE IN WEB VERSION
+   [PASS] Camera modal opens cleanly
+   [PASS] Voice input bar opens cleanly
+   [PASS] Arabic RTL switches document direction (dir="rtl")
+   [PASS] Mobile viewport (390x844) has zero horizontal overflow
+
+3. SANDBOX NOTE & VISUAL FIXES APPLIED
+   - Visual inspection of Chromium screenshots caught an unintended vertical scrollbar inside the
+     empty command textarea; fixed via overflow-y: hidden and concise placeholder text, then re-verified.
+   - Because the sandbox Chromium Enterprise URLBlocklist blocks http://localhost:3000 in the container
+     browser, HTTP/SSE endpoints were verified directly against the live Node.js server while DOM,
+     Canvas, IndexedDB, RTL, and mobile layout were verified in headless Chromium via file://.
+   - Live external LLM calls (OpenAI/Gemini/Anthropic) require a real AI_API_KEY in .env.
