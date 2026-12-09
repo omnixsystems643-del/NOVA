@@ -1,0 +1,39 @@
+name: Import NOVA project ZIP
+
+on:
+  push:
+    paths:
+      - "NOVA_GITHUB_UPLOAD.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unpack project archive
+        run: |
+          test -f NOVA_GITHUB_UPLOAD.zip
+          mkdir -p /tmp/nova-import
+          unzip -oq NOVA_GITHUB_UPLOAD.zip -d /tmp/nova-import
+          if [ -d /tmp/nova-import/NOVA_WEB_READY ]; then
+            cp -a /tmp/nova-import/NOVA_WEB_READY/. .
+          else
+            cp -a /tmp/nova-import/. .
+          fi
+          rm -f NOVA_GITHUB_UPLOAD.zip
+      - name: Commit imported project files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Import NOVA project source"
+            git push
+          fi
